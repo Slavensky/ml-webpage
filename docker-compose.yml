@@ -1,0 +1,36 @@
+services:
+  backend:
+    build: ./backend
+    container_name: ml-backend
+    expose:
+      - "8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: ml-frontend
+    expose:
+      - "80"
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  nginx:
+    build: ./nginx
+    container_name: ml-nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - app-network
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge
